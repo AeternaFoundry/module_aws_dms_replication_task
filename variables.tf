@@ -38,11 +38,19 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.dms_replication_tasks : (
+        v.resource_identifier == null || ((length(v.resource_identifier) >= 1 && length(v.resource_identifier) <= 31) && (can(regex("^[A-Za-z][0-9A-Za-z-]+$", v.resource_identifier))) && (!can(regex("--", v.resource_identifier))) && (!can(regex("-$", v.resource_identifier))))
+      )
+    ])
+    error_message = "all of: must be between 1 and 31 characters; must start with a letter, only contain alphanumeric characters and hyphens; cannot contain two consecutive hyphens; cannot end in a hyphen"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.dms_replication_tasks : (
         can(jsondecode(v.table_mappings))
       )
     ])
     error_message = "must be valid JSON"
   }
-  # Note: 8 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 7 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
